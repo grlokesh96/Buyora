@@ -13,7 +13,7 @@ const PAY_GROUPS = [
     { key: "upi", label: "UPI", sub: "Pay by any UPI app / QR" },
     { key: "card", label: "Card", sub: "Credit or debit card" },
     { key: "netbanking", label: "Net Banking", sub: "All major banks" },
-    { key: "wallet", label: "Wallet", sub: "Flipkart balance" },
+    { key: "wallet", label: "Wallet", sub: "Buyora balance" },
     { key: "cod", label: "Cash on Delivery", sub: "Pay when delivered" },
 ];
 const UPI_APPS = ["PhonePe", "Google Pay", "Paytm", "BHIM"];
@@ -146,7 +146,7 @@ export default function CheckoutModal({ open, onClose }) {
             setPlacing(false);
             const rzp = new window.Razorpay({
                 key: o.razorpay_key_id, order_id: o.order_id, amount: o.amount,
-                currency: o.currency || "INR", name: "Flipkart E-commerce",
+                currency: o.currency || "INR", name: "Buyora E-commerce",
                 description: `Order payment \u00b7 ${formatRs(total)}`,
                 prefill: { name: form.name, email: user.email, contact: form.phone },
                 theme: { color: "#2874f0" },
@@ -210,7 +210,7 @@ export default function CheckoutModal({ open, onClose }) {
     function downloadReceipt() {
         if (!receipt) return;
         const lines = [
-            `Flipkart E-commerce Receipt - Order #${receipt.id}`,
+            `Buyora E-commerce Receipt - Order #${receipt.id}`,
             `Name: ${receipt.shipping_name}`,
             `Email: ${receipt.shipping_email}`,
             `Total: ${formatRs(receipt.total_amount)}`, "",
@@ -219,7 +219,7 @@ export default function CheckoutModal({ open, onClose }) {
         const blob = new Blob([lines.join("\n")], { type: "text/plain" });
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
-        a.download = `Flipkart_Receipt_${receipt.id}.txt`;
+        a.download = `Buyora_Receipt_${receipt.id}.txt`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 500);
     }
@@ -238,7 +238,7 @@ export default function CheckoutModal({ open, onClose }) {
         <div className="co-page">
             <div className="co-top">
                 <div className="co-top-inner">
-                    <span className="co-brand">Flipkart <span>Checkout</span></span>
+                    <span className="co-brand">Buyora <span>Checkout</span></span>
                     <button className="co-close" onClick={onClose} aria-label="Close">×</button>
                 </div>
             </div>
@@ -348,7 +348,7 @@ export default function CheckoutModal({ open, onClose }) {
                                         {BANKS.map((b) => <option key={b}>{b}</option>)}
                                     </select>
                                 )}
-                                {!gatewayOn && group === "wallet" && <div className="qr-note">Pay using your Flipkart Wallet balance.</div>}
+                                {!gatewayOn && group === "wallet" && <div className="qr-note">Pay using your Buyora Wallet balance.</div>}
                                 {group === "cod" && <div className="qr-note">Pay in cash when your order is delivered.</div>}
                             </div>
 

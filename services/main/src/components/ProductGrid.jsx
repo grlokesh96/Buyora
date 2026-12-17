@@ -14,7 +14,7 @@ function ProductCard({ p, onOpenAuth }) {
         e.currentTarget.dataset.fallback = "1";
         e.currentTarget.src = imgUrl(p);
     };
-    // Flipkart-style listing fields derived from price + off%.
+    // marketplace-style listing fields derived from price + off%.
     const off = Number(p.off || 0);
     const original = off > 0 ? Math.round(p.price / (1 - off / 100)) : p.price;
     // Stable pseudo-rating from the id so it doesn't flicker between renders.

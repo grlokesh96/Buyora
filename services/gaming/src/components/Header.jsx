@@ -38,14 +38,14 @@ export default function Header({ title, activePath }) {
         <>
             <header className="topbar">
                 <div className="topbar-inner">
-                    <a href={appUrl("/")} className="brand" aria-label="Flipkart home">
-                        <svg className="brand-logo" width="75" height="36" viewBox="0 0 75 36" role="img" aria-label="Flipkart">
+                    <a href={appUrl("/")} className="brand" aria-label="Buyora home">
+                        <svg className="brand-logo" width="75" height="36" viewBox="0 0 75 36" role="img" aria-label="Buyora">
                             <rect x="0" y="2" width="30" height="32" rx="4" fill="#ffe11b" />
                             <path d="M9 9 h12 v2 a6 6 0 0 1-12 0 z" fill="none" stroke="#2874f0" strokeWidth="1.6" />
                             <text x="15" y="27" textAnchor="middle" fontSize="18" fontWeight="700"
-                                fontStyle="italic" fill="#2874f0" fontFamily="Roboto, Arial, sans-serif">f</text>
+                                fontStyle="italic" fill="#2874f0" fontFamily="Roboto, Arial, sans-serif">b</text>
                             <text x="34" y="18" fontSize="15" fontWeight="700" fontStyle="italic"
-                                fill="#ffffff" fontFamily="Roboto, Arial, sans-serif">Flipkart</text>
+                                fill="#ffffff" fontFamily="Roboto, Arial, sans-serif">Buyora</text>
                             <text x="34" y="30" fontSize="8" fontStyle="italic"
                                 fill="#f0f3f7" fontFamily="Roboto, Arial, sans-serif">Explore
                                 <tspan fill="#ffe11b" fontWeight="700"> Plus</tspan>

@@ -46,7 +46,7 @@ def payments_config_public():
         "gateway": "razorpay" if rzp else "",
         "razorpay_key_id": cfg.get("gateway_key", "") if rzp else "",
         "upi_vpa": cfg.get("upi_vpa", ""),
-        "upi_name": cfg.get("upi_name", "Flipkart E-commerce"),
+        "upi_name": cfg.get("upi_name", "Buyora E-commerce"),
     }), 200
 
 
@@ -122,7 +122,7 @@ def upi_intent():
     UPI configured in Secrets Manager. Change the secret -> new UPI, no redeploy.
     """
     amount = request.args.get("amount", "").strip()
-    note = request.args.get("note", "Flipkart order").strip()
+    note = request.args.get("note", "Buyora order").strip()
     try:
         amt = round(float(amount), 2)
     except (TypeError, ValueError):
@@ -132,7 +132,7 @@ def upi_intent():
 
     cfg = payment_config()
     vpa = (cfg.get("upi_vpa") or "").strip()
-    payee = (cfg.get("upi_name") or "Flipkart E-commerce").strip()
+    payee = (cfg.get("upi_name") or "Buyora E-commerce").strip()
     if not vpa:
         return jsonify({"error": "Merchant UPI is not configured yet"}), 503
 

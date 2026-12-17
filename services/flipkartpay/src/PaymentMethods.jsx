@@ -103,7 +103,7 @@ export default function PaymentMethods({ amount, allowCOD = false, onConfirm, bu
                 </div>
             )}
 
-            {group === "wallet" && <div className="pay-body"><p className="muted">Pay using your Flipkart Wallet balance.</p></div>}
+            {group === "wallet" && <div className="pay-body"><p className="muted">Pay using your Buyora Wallet balance.</p></div>}
             {group === "cod" && <div className="pay-body"><p className="muted">Pay in cash when your order is delivered.</p></div>}
 
             {error && <div className="pay-err">{error}</div>}

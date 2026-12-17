@@ -81,7 +81,7 @@ export default function AuthModal({ open, onClose }) {
                 <button className="modal-close" onClick={onClose}>×</button>
                 <div className="modal-top">
                     <h2>{tab === "login" ? "Welcome Back" : "Create Account"}</h2>
-                    <p>{tab === "login" ? "Login to your Flipkart E-commerce account" : "Sign up to unlock shopping and history"}</p>
+                    <p>{tab === "login" ? "Login to your Buyora E-commerce account" : "Sign up to unlock shopping and history"}</p>
                 </div>
                 <div className="modal-body">
                     <div className="form-tabs">

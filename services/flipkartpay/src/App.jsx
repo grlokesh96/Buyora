@@ -43,7 +43,7 @@ export default function App() {
             <header className="topbar">
                 <div className="topbar-inner">
                     <a href="/" className="brand">
-                        <span className="brand-name">Flipkart <span className="brand-icon">F</span></span>
+                        <span className="brand-name">Buyora <span className="brand-icon">B</span></span>
                         <small>Pay · Recharge · Book</small>
                     </a>
                     <a className="home-btn" href="/">Home</a>

@@ -20,7 +20,7 @@ export const categories = [
     { name: "Furniture", path: "/furniture", cat: "furniture", icon: "🪑", deal: "Home Setup", color: "#fffbeb" },
     { name: "Computers", path: "/computers", cat: "computers", icon: "💻", deal: "Work Gear", color: "#eef2ff" },
     { name: "Earphones", path: "/earphones", cat: "earphones", icon: "🎧", deal: "Music Deals", color: "#f0f9ff" },
-    { name: "Flipkart Pay", path: "/flipkartpay", cat: "pay", icon: "💳", deal: "Recharge", color: "#ecfdf5" },
+    { name: "Buyora Pay", path: "/flipkartpay", cat: "pay", icon: "💳", deal: "Recharge", color: "#ecfdf5" },
     { name: "Grocery", path: "/flipkartgrocery", cat: "grocery", icon: "🛒", deal: "Daily Fresh", color: "#f0fdf4" },
     { name: "Music", path: "/flipkartmusic", cat: "music", icon: "🎵", deal: "Streaming", color: "#fdf2f8" },
 ];
