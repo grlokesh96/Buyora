@@ -1,0 +1,825 @@
+name: buyora
+
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+x-app-defaults: &app-defaults
+  init: true
+  restart: unless-stopped
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  logging: *default-logging
+
+x-db-environment: &db-environment
+  DB_HOST: db
+  DB_PORT: "3306"
+  DB_NAME: ${DB_NAME:-flipkart_ecommerce}
+  DB_USER: ${DB_USER:-buyora_app}
+  DB_PASSWORD_FILE: /run/secrets/db_password
+  PORT: "5000"
+
+x-python-environment: &python-environment
+  <<: *db-environment
+  AWS_REGION: ${AWS_REGION:-us-east-1}
+  MAIL_SERVER: ${MAIL_SERVER:-email-smtp.us-east-1.amazonaws.com}
+  MAIL_PORT: ${MAIL_PORT:-587}
+  MAIL_USE_TLS: ${MAIL_USE_TLS:-true}
+  MAIL_USERNAME: ${MAIL_USERNAME:-}
+  MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+  MAIL_SENDER: ${MAIL_SENDER:-}
+  UPI_VPA: ${UPI_VPA:-}
+  UPI_NAME: ${UPI_NAME:-Buyora local demo}
+  GATEWAY: ${GATEWAY:-}
+  GATEWAY_KEY: ${GATEWAY_KEY:-}
+  GATEWAY_SECRET: ${GATEWAY_SECRET:-}
+  OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+
+x-db-dependency: &db-dependency
+  db:
+    condition: service_healthy
+
+x-frontend-defaults: &frontend-defaults
+  <<: *app-defaults
+  expose:
+    - "8080"
+  networks:
+    - frontend
+  deploy:
+    resources:
+      limits:
+        cpus: "${FRONTEND_CPU_LIMIT:-0.25}"
+        memory: "${FRONTEND_MEMORY_LIMIT:-128M}"
+  healthcheck:
+    test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/"]
+    interval: 30s
+    timeout: 5s
+    retries: 3
+    start_period: 10s
+
+x-backend-defaults: &backend-defaults
+  <<: *app-defaults
+  expose:
+    - "5000"
+  networks:
+    - api
+    - database
+    - egress
+  secrets:
+    - db_password
+  environment: *db-environment
+  depends_on: *db-dependency
+  deploy:
+    resources:
+      limits:
+        cpus: "${BACKEND_CPU_LIMIT:-0.75}"
+        memory: "${BACKEND_MEMORY_LIMIT:-512M}"
+  healthcheck:
+    interval: 30s
+    timeout: 5s
+    retries: 5
+    start_period: 60s
+
+services:
+  db:
+    image: mysql:8.4
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    logging: *default-logging
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-flipkart_ecommerce}
+      MYSQL_USER: ${DB_USER:-buyora_app}
+      MYSQL_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_root_password
+      MYSQL_INITDB_SKIP_TZINFO: "1"
+    secrets:
+      - db_password
+      - db_root_password
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./services/sql/init.sql:/docker-entrypoint-initdb.d/10-buyora-schema.sql:ro
+    networks:
+      - database
+    pids_limit: 512
+    stop_grace_period: 60s
+    deploy:
+      resources:
+        limits:
+          cpus: "${DATABASE_CPU_LIMIT:-2.00}"
+          memory: "${DATABASE_MEMORY_LIMIT:-2G}"
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping --connect-timeout=2 --host=127.0.0.1 --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  appliances:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/appliances/Dockerfile
+
+  auto:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/auto/Dockerfile
+
+  beauty:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/beauty/Dockerfile
+
+  books:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/books/Dockerfile
+
+  computers:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/computers/Dockerfile
+
+  earphones:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/earphones/Dockerfile
+
+  electronics:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/electronics/Dockerfile
+
+  fashion:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/fashion/Dockerfile
+
+  flipkartgrocery:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/flipkartgrocery/Dockerfile
+
+  flipkartmusic:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/flipkartmusic/Dockerfile
+
+  flipkartpay:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/flipkartpay/Dockerfile
+
+  food:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/food/Dockerfile
+
+  furniture:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/furniture/Dockerfile
+
+  gaming:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/gaming/Dockerfile
+
+  garden:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/garden/Dockerfile
+
+  gift-cards:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/gift-cards/Dockerfile
+
+  grocery-fresh:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/grocery-fresh/Dockerfile
+
+  home:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/home/Dockerfile
+
+  jewellery:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/jewellery/Dockerfile
+
+  luggage:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/luggage/Dockerfile
+
+  main:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/main/Dockerfile
+
+  mobiles:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/mobiles/Dockerfile
+
+  musical-instruments:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/musical-instruments/Dockerfile
+
+  office:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/office/Dockerfile
+
+  pet-supplies:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/pet-supplies/Dockerfile
+
+  pharmacy:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/pharmacy/Dockerfile
+
+  smart-home:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/smart-home/Dockerfile
+
+  sports:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/sports/Dockerfile
+
+  sports-nutrition:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/sports-nutrition/Dockerfile
+
+  stationery:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/stationery/Dockerfile
+
+  toys:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/toys/Dockerfile
+
+  travel:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/travel/Dockerfile
+
+  two-wheelers:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/two-wheelers/Dockerfile
+
+  watches:
+    <<: *frontend-defaults
+    build:
+      context: .
+      dockerfile: services/watches/Dockerfile
+
+  auth:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/auth/Dockerfile
+    environment: *python-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  bills:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/bills/Dockerfile
+    environment: *python-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  bus:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/bus/Dockerfile
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  cart:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/cart/Dockerfile
+    environment: *python-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  coupons:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/coupons/Dockerfile
+    healthcheck:
+      test: ["CMD", "ruby", "-rnet/http", "-e", "r=Net::HTTP.get_response(URI('http://127.0.0.1:5000/healthz')); exit(r.code == '200' ? 0 : 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  events:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/events/Dockerfile
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  flights:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/flights/Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  history:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/history/Dockerfile
+    environment: *python-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  hotels:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/hotels/Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  insurance:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/insurance/Dockerfile
+    environment: *python-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  inventory:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/inventory/Dockerfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  metro:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/metro/Dockerfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  movies:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/movies/Dockerfile
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  notifications:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/notifications/Dockerfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  orders:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/orders/Dockerfile
+    environment:
+      <<: *python-environment
+      PAYMENTS_URL: http://payments:5000
+    depends_on:
+      db:
+        condition: service_healthy
+      payments:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  payments:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/payments/Dockerfile
+    environment: *python-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  recharges:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/recharges/Dockerfile
+    environment: *python-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  recommendations:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/recommendations/Dockerfile
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:5000/healthz') === false ? 1 : 0);"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  reviews:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/reviews/Dockerfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  search:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/search/Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  service-activity:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/service-activity/Dockerfile
+    environment: *python-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  shipping:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/shipping/Dockerfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  support:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/support/Dockerfile
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:5000/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  trains:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/trains/Dockerfile
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  users:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/users/Dockerfile
+    environment: *python-environment
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/healthz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  wishlist:
+    <<: *backend-defaults
+    build:
+      context: .
+      dockerfile: services/wishlist/Dockerfile
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/healthz').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+  gateway:
+    <<: *app-defaults
+    build:
+      context: .
+      dockerfile: docker/gateway/Dockerfile
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    networks:
+      - edge
+      - frontend
+      - api
+    expose:
+      - "8080"
+    deploy:
+      resources:
+        limits:
+          cpus: "${GATEWAY_CPU_LIMIT:-0.50}"
+          memory: "${GATEWAY_MEMORY_LIMIT:-128M}"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    depends_on:
+      appliances:
+        condition: service_healthy
+      auto:
+        condition: service_healthy
+      beauty:
+        condition: service_healthy
+      books:
+        condition: service_healthy
+      computers:
+        condition: service_healthy
+      earphones:
+        condition: service_healthy
+      electronics:
+        condition: service_healthy
+      fashion:
+        condition: service_healthy
+      flipkartgrocery:
+        condition: service_healthy
+      flipkartmusic:
+        condition: service_healthy
+      flipkartpay:
+        condition: service_healthy
+      food:
+        condition: service_healthy
+      furniture:
+        condition: service_healthy
+      gaming:
+        condition: service_healthy
+      garden:
+        condition: service_healthy
+      gift-cards:
+        condition: service_healthy
+      grocery-fresh:
+        condition: service_healthy
+      home:
+        condition: service_healthy
+      jewellery:
+        condition: service_healthy
+      luggage:
+        condition: service_healthy
+      main:
+        condition: service_healthy
+      mobiles:
+        condition: service_healthy
+      musical-instruments:
+        condition: service_healthy
+      office:
+        condition: service_healthy
+      pet-supplies:
+        condition: service_healthy
+      pharmacy:
+        condition: service_healthy
+      smart-home:
+        condition: service_healthy
+      sports:
+        condition: service_healthy
+      sports-nutrition:
+        condition: service_healthy
+      stationery:
+        condition: service_healthy
+      toys:
+        condition: service_healthy
+      travel:
+        condition: service_healthy
+      two-wheelers:
+        condition: service_healthy
+      watches:
+        condition: service_healthy
+      auth:
+        condition: service_healthy
+      bills:
+        condition: service_healthy
+      bus:
+        condition: service_healthy
+      cart:
+        condition: service_healthy
+      coupons:
+        condition: service_healthy
+      events:
+        condition: service_healthy
+      flights:
+        condition: service_healthy
+      history:
+        condition: service_healthy
+      hotels:
+        condition: service_healthy
+      insurance:
+        condition: service_healthy
+      inventory:
+        condition: service_healthy
+      metro:
+        condition: service_healthy
+      movies:
+        condition: service_healthy
+      notifications:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+      payments:
+        condition: service_healthy
+      recharges:
+        condition: service_healthy
+      recommendations:
+        condition: service_healthy
+      reviews:
+        condition: service_healthy
+      search:
+        condition: service_healthy
+      service-activity:
+        condition: service_healthy
+      shipping:
+        condition: service_healthy
+      support:
+        condition: service_healthy
+      trains:
+        condition: service_healthy
+      users:
+        condition: service_healthy
+      wishlist:
+        condition: service_healthy
+
+networks:
+  edge:
+    driver: bridge
+  frontend:
+    internal: true
+  api:
+    internal: true
+  database:
+    internal: true
+  egress:
+    driver: bridge
+
+volumes:
+  mysql_data:
+    name: ${COMPOSE_PROJECT_NAME:-buyora}_mysql_data
+
+secrets:
+  db_password:
+    environment: DB_PASSWORD
+  db_root_password:
+    environment: DB_ROOT_PASSWORD

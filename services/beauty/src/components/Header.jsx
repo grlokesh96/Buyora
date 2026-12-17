@@ -21,15 +21,12 @@ const CATEGORIES = [
     { name: "Earphones", path: "/earphones", icon: "\u{1F3A7}" },
 ];
 
-function rootDomain() {
-    if (typeof window === "undefined") return "";
-    return window.location.hostname.split(".").slice(-2).join(".");
-}
-
 function appUrl(path) {
-    const root = rootDomain();
-    const base = root ? `https://app.${root}` : "";
-    return `${base}${path}`;
+    if (typeof window === "undefined") return path;
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".localhost")) return path;
+    const root = host.split(".").slice(-2).join(".");
+    return root ? `https://app.${root}${path}` : path;
 }
 
 export default function Header({ title, activePath }) {

@@ -1,12 +1,10 @@
 flask
 requests
 pymysql
-mysql-connector-python
 werkzeug
 flask-mail
 python-dotenv
 cryptography
-boto3
 gunicorn
 reportlab
 # OpenTelemetry tracing -> OTLP -> otel-collector -> Jaeger. Pinned to a

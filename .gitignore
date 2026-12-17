@@ -1,0 +1,35 @@
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+secrets/
+
+# JavaScript dependencies and build output
+**/node_modules/
+**/dist/
+
+# Python caches and environments
+**/__pycache__/
+**/*.py[cod]
+**/.venv/
+**/venv/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+
+# Compiled outputs and local reports
+**/target/
+**/bin/
+**/obj/
+**/coverage/
+**/htmlcov/
+**/reports/
+**/*.log
+**/logs/
+**/tmp/
+
+# Editor/OS files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

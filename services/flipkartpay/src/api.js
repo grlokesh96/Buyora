@@ -4,7 +4,7 @@ const USER_KEY = "flipkartEcommerceUser";
 
 export function apiBase() {
     const h = window.location.hostname;
-    if (h === "localhost" || h === "127.0.0.1" || /^\d+\.\d+\.\d+\.\d+$/.test(h)) return "/api";
+    if (h === "localhost" || h === "127.0.0.1" || h.endsWith(".localhost") || /^\d+\.\d+\.\d+\.\d+$/.test(h)) return "/api";
     const root = h.split(".").length > 2 ? h.split(".").slice(-2).join(".") : h;
     return `${window.location.protocol}//api.${root}/api`;
 }

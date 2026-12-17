@@ -3,7 +3,7 @@ import { CATEGORIES, PRODUCTS, tile } from "./data.js";
 
 function apiBase() {
     const h = window.location.hostname;
-    if (h === "localhost" || h === "127.0.0.1") return "/api";
+    if (h === "localhost" || h === "127.0.0.1" || h.endsWith(".localhost")) return "/api";
     const root = h.split(".").slice(-2).join(".");
     return `https://api.${root}/api`;
 }

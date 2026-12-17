@@ -1,9 +1,33 @@
-FROM python:3.11-slim
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
+# syntax=docker/dockerfile:1.7
+FROM python:3.11-slim-bookworm AS wheels
+ENV PIP_DISABLE_PIP_VERSION_CHECK=1
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential libffi-dev libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /build
+COPY services/common/fastapi-requirements.lock.txt ./requirements.lock.txt
+RUN --mount=type=cache,target=/root/.cache/pip python -m pip wheel --require-hashes --wheel-dir=/wheels -r requirements.lock.txt
+
+FROM python:3.11-slim-bookworm AS runtime
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    PIP_NO_CACHE_DIR=1 \
+    DB_PASSWORD_FILE=/run/secrets/db_password
+RUN groupadd --system --gid 10001 app \
+    && useradd --system --uid 10001 --gid app --home-dir /app --no-create-home app \
+    && mkdir -p /app \
+    && chown 10001:10001 /app
 WORKDIR /app
-COPY requirements.txt ./
-RUN pip install --no-cache-dir --upgrade pip && pip install --no-cache-dir -r requirements.txt
-COPY app.py data.py ./
+COPY --from=wheels /wheels /wheels
+COPY services/common/fastapi-requirements.lock.txt /tmp/requirements.lock.txt
+RUN python -m pip install --no-cache-dir --no-index --find-links=/wheels --require-hashes -r /tmp/requirements.lock.txt \
+    && rm -rf /wheels /tmp/requirements.lock.txt /root/.cache
+COPY --chown=10001:10001 services/hotels/app.py ./app.py
+COPY --chown=10001:10001 services/hotels/data.py ./data.py
+COPY --chmod=0555 docker/entrypoint.sh /usr/local/bin/container-entrypoint
+
+USER 10001:10001
 EXPOSE 5000
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "5000"]
+ENTRYPOINT ["/usr/local/bin/container-entrypoint"]
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "5000", "--proxy-headers"]
