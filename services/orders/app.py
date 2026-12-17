@@ -128,12 +128,12 @@ def create_order():
                     } for i in order_payload["items"]],
                     "total": order_total,
                 })
-                send_email_with_pdf(app, mail, f"Flipkart E-commerce - Order #{order_id}",
+                send_email_with_pdf(app, mail, f"Buyora E-commerce - Order #{order_id}",
                                     email, text_body, html_body, pdf_bytes=pdf,
                                     pdf_name=f"receipt_order_{order_id}.pdf")
                 # Separate delivery/shipment confirmation email.
                 d_text, d_html = build_delivery_email(order_payload)
-                send_email_async(app, mail, f"Your Flipkart order #{order_id} is on the way",
+                send_email_async(app, mail, f"Your Buyora order #{order_id} is on the way",
                                  email, d_text, d_html)
 
             return jsonify({

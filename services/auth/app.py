@@ -57,7 +57,7 @@ def signup_request():
 
         if app.config["MAIL_USERNAME"] and app.config["MAIL_PASSWORD"]:
             text_body, html_body = build_signup_otp_email(username, otp)
-            msg = Message("Flipkart E-commerce - Verify Registration",
+            msg = Message("Buyora E-commerce - Verify Registration",
                           sender=app.config["MAIL_DEFAULT_SENDER"], recipients=[email])
             msg.body = text_body
             msg.html = html_body
@@ -142,7 +142,7 @@ def login_request():
 
         if app.config["MAIL_USERNAME"] and app.config["MAIL_PASSWORD"]:
             text_body, html_body = build_login_otp_email(otp)
-            msg = Message("Flipkart E-commerce - Login OTP",
+            msg = Message("Buyora E-commerce - Login OTP",
                           sender=app.config["MAIL_DEFAULT_SENDER"], recipients=[email])
             msg.body = text_body
             msg.html = html_body

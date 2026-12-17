@@ -1,4 +1,4 @@
-"""Shared backend code for all Flipkart E-commerce microservices.
+"""Shared backend code for all Buyora E-commerce microservices.
 
 Every service copies this file into its image and imports what it needs:
 region resolution, Secrets Manager loading, DB connection, mail, validators,
@@ -80,7 +80,7 @@ def payment_config():
     """Merchant payment config from env (injected by the payment-credentials secret)."""
     return {
         "upi_vpa": os.getenv("UPI_VPA", ""),
-        "upi_name": os.getenv("UPI_NAME", "Flipkart E-commerce"),
+        "upi_name": os.getenv("UPI_NAME", "Buyora E-commerce"),
         "gateway": os.getenv("GATEWAY", ""),
         "gateway_key": os.getenv("GATEWAY_KEY", ""),
         "gateway_secret": os.getenv("GATEWAY_SECRET", ""),
@@ -380,7 +380,7 @@ def ensure_order_tables(cursor):
 
 # ---------------------------------------------------------------------------
 # Branded HTML email template (blue header + yellow stripe + white card + footer)
-# Matches the Flipkart E-commerce design: #2874F0 blue, #FFE11B yellow accent.
+# Matches the Buyora E-commerce design: #2874F0 blue, #FFE11B yellow accent.
 # All email builders wrap their inner content with _email_shell().
 # ---------------------------------------------------------------------------
 _BRAND_BLUE = "#2874F0"
@@ -398,8 +398,8 @@ def _email_shell(inner_html):
     <tr>
       <td style="background:{_BRAND_BLUE};padding:22px 28px;">
         <span style="display:inline-block;background:{_BRAND_YELLOW};color:{_BRAND_BLUE};font-weight:900;
-                     font-size:20px;border-radius:8px;padding:4px 10px;margin-right:10px;">f</span>
-        <span style="color:#ffffff;font-size:22px;font-weight:800;font-style:italic;vertical-align:middle;">Flipkart</span>
+                     font-size:20px;border-radius:8px;padding:4px 10px;margin-right:10px;">b</span>
+        <span style="color:#ffffff;font-size:22px;font-weight:800;font-style:italic;vertical-align:middle;">Buyora</span>
         <span style="color:#dce7ff;font-size:13px;vertical-align:middle;margin-left:6px;">E-commerce</span>
       </td>
     </tr>
@@ -408,7 +408,7 @@ def _email_shell(inner_html):
     <tr>
       <td style="padding:18px 28px;background:#f6f7f9;color:{_GREY};font-size:12px;
                  border-top:1px solid #eceef3;text-align:center;">
-        &copy; Flipkart E-commerce &nbsp;&middot;&nbsp; Help &nbsp;&middot;&nbsp; Privacy &nbsp;&middot;&nbsp; Unsubscribe
+        &copy; Buyora E-commerce &nbsp;&middot;&nbsp; Help &nbsp;&middot;&nbsp; Privacy &nbsp;&middot;&nbsp; Unsubscribe
       </td>
     </tr>
   </table>
@@ -436,7 +436,7 @@ def _button(label, bg=_BRAND_BLUE):
 
 def build_signup_otp_email(username, otp):
     """Registration verification OTP email (text, html)."""
-    text = f"Hello {username}, your Flipkart E-commerce registration OTP is {otp}. It expires in 10 minutes."
+    text = f"Hello {username}, your Buyora E-commerce registration OTP is {otp}. It expires in 10 minutes."
     inner = f"""
       <div style="font-size:40px;margin-bottom:10px;">&#128274;</div>
       <h1 style="color:{_NAVY};font-size:28px;margin:0 0 10px;">Verify your account</h1>
@@ -452,7 +452,7 @@ def build_signup_otp_email(username, otp):
 
 def build_login_otp_email(otp):
     """Login verification OTP email (text, html)."""
-    text = f"Your Flipkart E-commerce login OTP is {otp}. It expires in 5 minutes."
+    text = f"Your Buyora E-commerce login OTP is {otp}. It expires in 5 minutes."
     inner = f"""
       <div style="font-size:40px;margin-bottom:10px;">&#128274;</div>
       <h1 style="color:{_NAVY};font-size:28px;margin:0 0 10px;">Login Verification</h1>
@@ -491,7 +491,7 @@ def build_order_receipt(order_payload):
 
     text_body = (
         f"Hello {order_payload['shipping_name']},\n\n"
-        f"Your Flipkart E-commerce order #{order_payload['id']} has been placed successfully.\n\n"
+        f"Your Buyora E-commerce order #{order_payload['id']} has been placed successfully.\n\n"
         f"Order ID: {order_payload['id']}\n"
         f"Order Date: {order_payload['created_at']}\n"
         f"Order Status: {order_payload['status']}\n"
@@ -501,7 +501,7 @@ def build_order_receipt(order_payload):
         f"{item_lines}\n\n"
         f"Total Quantity: {total_quantity}\n"
         f"Total Paid: Rs. {float(order_payload['total_amount']):.2f}\n\n"
-        "Thank you for shopping with Flipkart E-commerce."
+        "Thank you for shopping with Buyora E-commerce."
     )
 
     html_lines = "".join(
@@ -548,7 +548,7 @@ def build_order_receipt(order_payload):
 def build_recharge_receipt(recharge_payload):
     text_body = (
         f"Hello {recharge_payload['email']},\n\n"
-        f"Your Flipkart Pay recharge #{recharge_payload['id']} has been saved successfully.\n\n"
+        f"Your Buyora Pay recharge #{recharge_payload['id']} has been saved successfully.\n\n"
         f"Mobile Number: {recharge_payload['mobile_number']}\n"
         f"Operator: {recharge_payload['operator_name']}\n"
         f"Plan: {recharge_payload['plan_name'] or 'Custom plan'}\n"
@@ -556,16 +556,16 @@ def build_recharge_receipt(recharge_payload):
         f"Payment Method: {recharge_payload['payment_method']}\n"
         f"Status: {recharge_payload['status']}\n"
         f"Date: {recharge_payload['created_at']}\n\n"
-        "Thank you for using Flipkart Pay."
+        "Thank you for using Buyora Pay."
     )
     html_body = f"""
     <div style="font-family:Arial,sans-serif;max-width:680px;margin:0 auto;padding:24px;color:#202124;">
-      <h2 style="margin-top:0;color:#1a73e8;">Flipkart Pay Recharge Receipt</h2>
+      <h2 style="margin-top:0;color:#1a73e8;">Buyora Pay Recharge Receipt</h2>
       <p>Your recharge <strong>#{recharge_payload['id']}</strong> has been saved successfully.</p>
       <p>Mobile: {escape(str(recharge_payload['mobile_number']))}<br>
       Operator: {escape(str(recharge_payload['operator_name']))}<br>
       Amount: Rs. {float(recharge_payload['amount']):.2f}</p>
-      <p>Thank you for using Flipkart Pay.</p>
+      <p>Thank you for using Buyora Pay.</p>
     </div>
     """
     return text_body, html_body
@@ -609,9 +609,9 @@ def build_receipt_pdf(receipt):
     width, height = A4
     y = height - 25 * mm
 
-    c.setFillColorRGB(0.16, 0.45, 0.94)  # Flipkart blue
+    c.setFillColorRGB(0.16, 0.45, 0.94)  # Buyora blue
     c.setFont("Helvetica-Bold", 20)
-    c.drawString(20 * mm, y, "Flipkart E-commerce")
+    c.drawString(20 * mm, y, "Buyora E-commerce")
     c.setFillColorRGB(0, 0, 0)
     c.setFont("Helvetica", 12)
     y -= 9 * mm
@@ -658,7 +658,7 @@ def build_receipt_pdf(receipt):
     y -= 16 * mm
     c.setFont("Helvetica-Oblique", 9)
     c.setFillColorRGB(0.4, 0.4, 0.4)
-    c.drawString(20 * mm, y, "Thank you for shopping with Flipkart E-commerce.")
+    c.drawString(20 * mm, y, "Thank you for shopping with Buyora E-commerce.")
 
     c.showPage()
     c.save()
@@ -703,7 +703,7 @@ def build_delivery_email(order):
         f"Shipping to: {order.get('shipping_address', 'address on file')}\n\n"
         f"Items:\n{item_lines}\n\n"
         "You can track your order in the Orders section.\n\n"
-        "Thank you for shopping with Flipkart E-commerce."
+        "Thank you for shopping with Buyora E-commerce."
     )
     rows = "".join(
         f"<tr><td style='padding:10px 8px;border-bottom:1px solid #eceef3;color:#0b1f44;'>{escape(str(i.get('product_name','Product')))}</td>"
@@ -760,6 +760,6 @@ def build_delivery_email(order):
       </table>
       {_button("Track Shipment")}
       <p style="color:{_GREY};font-size:12px;margin:26px 0 0;border-top:1px solid #eceef3;padding-top:16px;">
-        You can also track your order from your Flipkart account.</p>
+        You can also track your order from your Buyora account.</p>
     """)
     return text, html

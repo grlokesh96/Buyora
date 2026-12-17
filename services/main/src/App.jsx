@@ -88,7 +88,7 @@ export default function App() {
             )}
 
             <footer className="footer">
-                <strong>Flipkart E-commerce</strong> — 50 Microservices Platform
+                <strong>Buyora E-commerce</strong> — 50 Microservices Platform
                 <span className="footer-sub">Secure payments · Fast delivery · 24/7 support</span>
             </footer>
 

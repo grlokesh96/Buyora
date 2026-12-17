@@ -16,7 +16,7 @@ function statusClass(s) {
     return "status-processing";
 }
 
-// Flipkart-style order progress timeline. We derive the stage from the order
+// marketplace-style order progress timeline. We derive the stage from the order
 // status; "placed" maps to Confirmed. (No live courier feed, so Delivered is
 // shown as the final target.)
 const TRACK_STAGES = ["Confirmed", "Packed", "Shipped", "Delivered"];

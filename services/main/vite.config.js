@@ -5,4 +5,8 @@ export default defineConfig({
     plugins: [react()],
     base: "./",
     build: { outDir: "dist" },
+    server: {
+        host: "0.0.0.0",
+        allowedHosts: [".e2b.app"],
+    },
 });

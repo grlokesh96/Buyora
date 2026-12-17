@@ -49,7 +49,7 @@ export default function App() {
             <header className="topbar">
                 <div className="topbar-inner">
                     <a href="/" className="brand">
-                        <span className="brand-name">Flipkart <span className="brand-icon">F</span></span>
+                        <span className="brand-name">Buyora <span className="brand-icon">B</span></span>
                         <small>Grocery · Daily Fresh</small>
                     </a>
                     <div className="cart-pill">🛒 {cartCount} · ${cartTotal.toFixed(2)}</div>
@@ -78,7 +78,7 @@ export default function App() {
                 ))}
             </main>
 
-            <footer className="footer"><strong>Flipkart</strong> — Grocery service</footer>
+            <footer className="footer"><strong>Buyora</strong> — Grocery service</footer>
             {toast && <div className={`toast ${toast.type}`}>{toast.message}</div>}
         </>
     );

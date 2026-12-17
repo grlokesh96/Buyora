@@ -7,7 +7,7 @@ const rupees = (v) => "Rs. " + Number(v).toLocaleString("en-IN");
 export default function ProductCard({ product, icon }) {
     const [status, setStatus] = useState("");
 
-    // Flipkart-style listing fields derived from price + off%.
+    // marketplace-style listing fields derived from price + off%.
     const off = Number(product.off || 0);
     const original = off > 0 ? Math.round(product.price / (1 - off / 100)) : product.price;
     const seed = String(product.id || product.name || "x")

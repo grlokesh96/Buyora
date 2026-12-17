@@ -15,7 +15,7 @@ export default function App() {
         ))}
       </main>
       <footer className="footer">
-        <strong>Flipkart</strong> &mdash; {SERVICE.title} service
+        <strong>Buyora</strong> &mdash; {SERVICE.title} service
       </footer>
     </>
   );

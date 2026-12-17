@@ -57,7 +57,7 @@ def create_recharge():
             email_queued = bool(app.config["MAIL_USERNAME"] and app.config["MAIL_PASSWORD"])
             if email_queued:
                 text_body, html_body = build_recharge_receipt(recharge_payload)
-                send_email_async(app, mail, f"Flipkart Pay Recharge Receipt #{recharge_id}", email, text_body, html_body)
+                send_email_async(app, mail, f"Buyora Pay Recharge Receipt #{recharge_id}", email, text_body, html_body)
 
             return jsonify({
                 "message": "Recharge saved successfully", "recharge_id": recharge_id,
