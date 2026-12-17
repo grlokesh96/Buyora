@@ -34,11 +34,14 @@ Review `.env` before starting. The checked-in values are safe local-development 
 ### Validate configuration and start the stack
 
 ```sh
-docker compose config
-docker compose up -d --build
+docker compose config --quiet
+docker compose build --pull
+docker compose up -d
+docker compose ps
+docker compose logs --tail=100
 ```
 
-`docker compose config` renders and validates the Compose model. `docker compose up -d --build` builds and starts the gateway, all 34 frontends, all 26 APIs, and MySQL. Compose waits for MySQL health before starting APIs, and the gateway waits for its upstream services to become healthy.
+`docker compose config --quiet` validates the Compose model. `docker compose build --pull` refreshes the referenced base-image metadata and builds the gateway, all 34 frontends, all 26 APIs, and MySQL. `docker compose up -d` starts the stack; Compose waits for MySQL health before starting APIs, and the gateway waits for its upstream services to become healthy. Check `docker compose ps` for each service's state and health, then inspect the last 100 log lines if a service does not become healthy. The static frontend and gateway NGINX images are pinned to the official multi-platform `nginx:1.28.0-alpine3.21` manifest digest and run as UID/GID 101 without requiring privileged ports or writable root filesystems.
 
 ### Application access and ports
 
