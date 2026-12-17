@@ -8,9 +8,9 @@ All application and service directories live under [`services/`](services/). Eac
 
 The repository contains 34 static React/Vite frontends and 26 HTTP APIs implemented with Python, Node.js, Ruby, Go, Java, PHP, Rust, and .NET. The APIs use MySQL. There is no Redis, message broker, or other required infrastructure service in the current source tree. See [`services/README.md`](services/README.md) for dependency-lock and build-context details.
 
-## Running with Docker Compose
+## Deploying with Docker Compose
 
-This Compose stack is intended for local development and integration testing. It is not a production deployment profile: production still needs operational secrets, TLS/ingress, backups, monitoring, and a reviewed migration process.
+Docker Compose is the supported single-host deployment path for local development, integration testing, or a private staging environment. It starts the Buyora gateway, 34 frontends, 26 APIs, and MySQL. Follow the setup and start steps below in order. This is not a production deployment profile: before serving public traffic, configure production-grade secrets, TLS/ingress, backups, monitoring, and a reviewed migration process.
 
 ### Prerequisites
 
@@ -31,7 +31,7 @@ Review `.env` before starting. The checked-in values are safe local-development 
 
 `DB_NAME` defaults to `flipkart_ecommerce`. The MySQL image selects the configured database before it runs `services/sql/init.sql`, so changing `DB_NAME` does not require editing the SQL file. The database account name and password are used by every API service. `WEB_PORT` defaults to `8080`. For stronger local passwords compatible with the current Rust service's MySQL URL handling, generate alphanumeric values with `openssl rand -hex 32`. SMTP and payment-provider values are optional; email sending is skipped when SMTP credentials are blank, and payment integrations remain unconfigured until real credentials are supplied.
 
-### Validate configuration and start the stack
+### Build, deploy, and verify
 
 ```sh
 docker compose config --quiet
@@ -41,20 +41,26 @@ docker compose ps
 docker compose logs --tail=100
 ```
 
-`docker compose config --quiet` validates the Compose model. `docker compose build --pull` refreshes the referenced base-image metadata and builds the gateway, all 34 frontends, all 26 APIs, and MySQL. `docker compose up -d` starts the stack; Compose waits for MySQL health before starting APIs, and the gateway waits for its upstream services to become healthy. Check `docker compose ps` for each service's state and health, then inspect the last 100 log lines if a service does not become healthy. The static frontend and gateway NGINX images are pinned to the official multi-platform `nginx:1.28.0-alpine3.21` manifest digest and run as UID/GID 101 without requiring privileged ports or writable root filesystems.
+`docker compose config --quiet` validates the Compose model. `docker compose build --pull` refreshes referenced base-image metadata and builds the gateway, all 34 frontend images, and all 26 API images. `docker compose up -d` starts the application stack and pulls the MySQL 8.4 image when needed; Compose waits for MySQL health before starting APIs, and the gateway waits for its upstream services to become healthy. Check `docker compose ps` for each service's state and health, then inspect the last 100 log lines if a service does not become healthy. The static frontend and gateway NGINX images are pinned to the official multi-platform `nginx:1.28.0-alpine3.21` manifest digest and run as UID/GID 101 without requiring privileged ports or writable root filesystems.
 
 ### Application access and ports
 
 | Access | URL / port | Exposure |
 | --- | --- | --- |
-| Main Buyora storefront | `http://localhost:${WEB_PORT:-8080}/` (default `http://localhost:8080/`) | Published on the host by `gateway` |
-| Product/service frontends | `http://localhost:${WEB_PORT:-8080}/<service>/` | Routed through `gateway`; examples: `/fashion/`, `/electronics/`, `/flipkartpay/` |
-| API endpoints | `http://localhost:${WEB_PORT:-8080}/api/...` | Routed through `gateway`; API containers are private |
+| Main Buyora storefront | `http://localhost:8080/` by default | Published on the host by `gateway` |
+| Product/service frontends | `http://localhost:8080/<service>/` by default | Routed through `gateway`; examples: `/fashion/`, `/electronics/`, `/mobiles/` |
+| API endpoints | `http://localhost:8080/api/...` by default | Routed through `gateway`; API containers are private |
 | API container listener | `5000/tcp` | Internal Docker networks only |
 | Frontend container listener | `8080/tcp` | Internal Docker networks only |
 | MySQL | `3306/tcp` | Private to the API/database network; no host port is published |
 
-The gateway maps the existing `/api/...` route prefixes to their owning API containers. Frontend requests use same-origin `/api` URLs in local Compose, so the browser does not need to resolve Docker service names.
+The URLs in the table assume the default `WEB_PORT=8080`; if you choose a different numeric host port, substitute it in the URL. The gateway maps the existing `/api/...` route prefixes to their owning API containers. Frontend requests use same-origin `/api` URLs in local Compose, so the browser does not need to resolve Docker service names.
+
+### Accessing a remote deployment
+
+By default, Compose publishes the gateway's HTTP listener on `WEB_PORT` (8080) on the host. For a remote or public deployment, put a TLS-enabled reverse proxy or cloud load balancer in front of the gateway, point DNS at that HTTPS endpoint, and restrict the host firewall so only trusted clients or the proxy can reach the gateway port. The gateway itself does not terminate TLS. If the reverse proxy runs on the same host, set `WEB_PORT=127.0.0.1:8080` in `.env` to bind the published gateway port to loopback; configure the proxy to forward to `http://127.0.0.1:8080`. Only the gateway is published—API and MySQL ports remain private to their Docker networks.
+
+For production, do not rely on the sample `.env` values. Use a managed secret store or another reviewed secret-injection process, configure encrypted off-host database backups and monitoring, and establish a safe schema migration/rollback procedure before public launch. See the database persistence and troubleshooting sections below for the Compose volume and health-check behavior.
 
 ### Services
 
@@ -90,6 +96,17 @@ docker volume inspect buyora_mysql_data
 If you change `DB_PASSWORD` or `DB_ROOT_PASSWORD` after the volume has been initialized, update the corresponding MySQL account password in that existing database as well; changing `.env` alone does not rewrite users in an initialized volume.
 
 ### Rebuild, restart, and shutdown
+
+To deploy a newer revision from the default branch on the host:
+
+```sh
+git pull --ff-only
+COMPOSE_PARALLEL_LIMIT=2 docker compose build --pull
+docker compose up -d
+docker compose ps
+```
+
+For other maintenance tasks:
 
 ```sh
 docker compose restart
