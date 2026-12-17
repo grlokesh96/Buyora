@@ -1,14 +1,20 @@
-# Build
-FROM maven:3.9-eclipse-temurin-17 AS build
+# syntax=docker/dockerfile:1.7
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
 WORKDIR /app
-COPY pom.xml ./
-RUN mvn -q dependency:go-offline || true
-COPY src ./src
-RUN mvn -q clean package -DskipTests
+COPY services/notifications/pom.xml ./pom.xml
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp dependency:go-offline
+COPY services/notifications/src ./src
+RUN --mount=type=cache,target=/root/.m2 mvn -B -ntp package
 
-# Run
-FROM eclipse-temurin:17-jre-alpine
+FROM eclipse-temurin:21-jre-alpine AS runtime
 WORKDIR /app
-COPY --from=build /app/target/notifications-1.0.0.jar app.jar
+RUN addgroup -S -g 10001 app \
+    && adduser -S -D -H -u 10001 -G app app
+COPY --from=build --chown=10001:10001 /app/target/notifications-1.0.0.jar /app/app.jar
+COPY --chmod=0555 docker/entrypoint.sh /usr/local/bin/container-entrypoint
+ENV DB_PASSWORD_FILE=/run/secrets/db_password \
+    JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75.0 -XX:+ExitOnOutOfMemoryError"
+USER 10001:10001
 EXPOSE 5000
-CMD ["java", "-jar", "app.jar"]
+ENTRYPOINT ["/usr/local/bin/container-entrypoint"]
+CMD ["java", "-jar", "/app/app.jar"]

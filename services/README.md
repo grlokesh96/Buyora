@@ -1,24 +1,27 @@
 # Services
 
-Every independently deployable application or API lives in its own directory directly under `services/`. The reorganization keeps each service's source, runtime configuration, dependency manifest, and Dockerfile together without flattening files that share names (for example, `src/App.jsx`).
+Every deployable application is kept in its own directory directly under `services/`. Frontend source files stay with their Vite app; API services keep their language-specific source, dependency manifest, and container definition together. The root [`compose.yaml`](../compose.yaml) builds all application images from the repository root and routes browser traffic through the unprivileged `gateway` container.
 
-## Shared resources
+## Shared resources and dependencies
 
-- `common/` contains shared Python helpers and requirements used by several Flask services.
-- `sql/` contains SQL scripts used by the project.
+- `common/` contains the shared Python Flask helpers, the pinned/hash-checked Python dependency lock, and a shared FastAPI dependency lock.
+- `sql/` contains the safe first-run database bootstrap and the separate destructive `test.sql` fixture. Compose mounts only `init.sql` into MySQL.
+- Each Node service has a committed `package-lock.json`; its Dockerfile uses `npm ci`.
+- Go module versions are declared in each `go.mod`. The original Go projects did not include `go.sum`; the builder downloads/verifies module checksums during image build.
+- The Ruby and Rust projects do not currently have committed `Gemfile.lock` / `Cargo.lock` files.
 
-## Docker build contexts
+## Build and run
 
-Build standalone services with that service directory as the Docker build context:
-
-```sh
-docker build -f services/<service>/Dockerfile services/<service>
-```
-
-The Python services that copy both `common/` and their own service directory need the `services/` directory as the build context:
+All application Dockerfiles expect the repository root as build context so the shared `.dockerignore` and shared Docker entrypoint can be used:
 
 ```sh
-docker build -f services/<service>/Dockerfile services
+docker build -f services/<service>/Dockerfile .
 ```
 
-This shared-context convention applies to `auth`, `bills`, `cart`, `history`, `insurance`, `orders`, `payments`, `recharges`, `service-activity`, and `users`. It lets their existing `COPY common/ ...` and `COPY <service>/...` instructions resolve consistently.
+For normal development, configure `.env` from the root `.env.example` and start the complete stack with:
+
+```sh
+docker compose up -d --build
+```
+
+The root README documents service URLs, ports, persistent data, health checks, and Compose operations.

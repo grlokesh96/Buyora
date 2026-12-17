@@ -3,7 +3,7 @@
 // - deployed        -> "https://api.<root-domain>/api" (shared ALB)
 export function apiBase() {
     const h = window.location.hostname;
-    if (h === "localhost" || h === "127.0.0.1") return "/api";
+    if (h === "localhost" || h === "127.0.0.1" || h.endsWith(".localhost")) return "/api";
     const root = h.split(".").slice(-2).join(".");
     return `https://api.${root}/api`;
 }
@@ -26,7 +26,7 @@ export function currentEmail() {
 // checkout live in the main app; category apps just add to the shared cart).
 export function goToCart() {
     const h = window.location.hostname;
-    if (h === "localhost" || h === "127.0.0.1") { window.location.href = "/?cart=1"; return; }
+    if (h === "localhost" || h === "127.0.0.1" || h.endsWith(".localhost")) { window.location.href = "/?cart=1"; return; }
     const root = h.split(".").slice(-2).join(".");
     window.location.href = `https://app.${root}/?cart=1`;
 }
@@ -35,8 +35,13 @@ export async function addToCart(product) {
     const email = currentEmail();
     if (!email) {
         // Send the user to the main site to log in, then come back.
-        const root = window.location.hostname.split(".").slice(-2).join(".");
-        window.location.href = `https://app.${root}/`;
+        const host = window.location.hostname;
+        if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".localhost")) {
+            window.location.href = "/";
+        } else {
+            const root = host.split(".").slice(-2).join(".");
+            window.location.href = `https://app.${root}/`;
+        }
         return false;
     }
     const res = await fetch(`${apiBase()}/cart/items`, {

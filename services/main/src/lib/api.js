@@ -1,7 +1,7 @@
 // Resolve backend base URL: localhost -> /api, else https://api.<root>/api
 export function resolveApiBase() {
     const host = window.location.hostname;
-    if (host === "localhost" || host === "127.0.0.1" || /^\d+\.\d+\.\d+\.\d+$/.test(host)) {
+    if (host === "localhost" || host === "127.0.0.1" || host.endsWith(".localhost") || /^\d+\.\d+\.\d+\.\d+$/.test(host)) {
         return "/api";
     }
     const parts = host.split(".");
