@@ -35,7 +35,7 @@ Review `.env` before starting. The checked-in values are safe local-development 
 
 ```sh
 docker compose config --quiet
-docker compose build --pull
+COMPOSE_PARALLEL_LIMIT=2 docker compose build --pull
 docker compose up -d
 docker compose ps
 docker compose logs --tail=100
@@ -114,4 +114,5 @@ docker compose down -v
 - **MySQL is unhealthy:** inspect `docker compose logs -f db`. On a new volume, MySQL runs the SQL bootstrap once. On an existing volume, init scripts are not replayed.
 - **An API stays unhealthy:** inspect `docker compose logs -f auth` (replace `auth` with the affected service) and `docker compose logs -f db`. Check that `DB_HOST=db`, the app database user/password match the initialized volume, and required external SMTP/payment variables are set only when those integrations are used.
 - **A frontend loads but its API call fails:** access it through the gateway URL, confirm `gateway` is healthy, and inspect the owning API logs. Frontends use same-origin `/api` paths in local mode.
-- **Builds are slow or the host is memory constrained:** let the first image build finish, lower build concurrency with `COMPOSE_PARALLEL_LIMIT=2 docker compose up -d --build`, or adjust `FRONTEND_*`, `BACKEND_*`, `DATABASE_*`, and `GATEWAY_*` limits in `.env`. Resource values are caps and should be sized for the host.
+- **Builds are slow or the host is memory constrained:** build with controlled concurrency using `COMPOSE_PARALLEL_LIMIT=2 docker compose build --pull`, then run `docker compose up -d`. Adjust `FRONTEND_*`, `BACKEND_*`, `DATABASE_*`, and `GATEWAY_*` limits in `.env`; resource values are caps and should be sized for the host.
+- **Go build reports a missing `go.sum` entry or checksum mismatch:** retain both `go.mod` and `go.sum` in the service source tree and build context (the repository `.dockerignore` does not exclude either). Run `go mod tidy`, `go mod download`, and `go mod verify` in the affected service directory, review any checksum changes, then rebuild that service with `docker compose build --pull support` (replace `support` with `reviews` or `metro`). Do not use `-mod=mod` in container builds; builds use `-mod=readonly` so dependency drift fails visibly.

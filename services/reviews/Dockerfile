@@ -2,7 +2,7 @@
 FROM golang:1.26-alpine3.22 AS build
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local
 WORKDIR /src
-COPY services/reviews/go.mod ./go.mod
+COPY services/reviews/go.mod services/reviews/go.sum ./
 RUN --mount=type=cache,target=/go/pkg/mod go mod download
 COPY services/reviews/*.go ./
 RUN --mount=type=cache,target=/go/pkg/mod \
