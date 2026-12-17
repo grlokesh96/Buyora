@@ -1,0 +1,19 @@
+flask
+requests
+pymysql
+mysql-connector-python
+werkzeug
+flask-mail
+python-dotenv
+cryptography
+boto3
+gunicorn
+reportlab
+# OpenTelemetry tracing -> OTLP -> otel-collector -> Jaeger. Pinned to a
+# mutually-compatible 1.27 / 0.48b0 set. Instrumentation is wired in
+# common.create_app() and is a no-op unless OTEL_EXPORTER_OTLP_ENDPOINT is set.
+opentelemetry-sdk==1.27.0
+opentelemetry-exporter-otlp-proto-grpc==1.27.0
+opentelemetry-instrumentation-flask==0.48b0
+opentelemetry-instrumentation-requests==0.48b0
+opentelemetry-instrumentation-pymysql==0.48b0
